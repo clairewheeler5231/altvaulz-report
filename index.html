@@ -284,13 +284,14 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
     <a href="#math"><b>03</b>The math</a>
     <a href="#news"><b>04</b>Why news fails</a>
     <a href="#video"><b>05</b>The video idea</a>
-    <a href="#instead"><b>06</b>What to do instead</a>
-    <a href="#plan"><b>07</b>The 90-day plan</a>
-    <a href="#engine"><b>08</b>The content engine</a>
-    <a href="#kill"><b>09</b>Kill criteria</a>
-    <a href="#risk"><b>10</b>Risk register</a>
-    <a href="#need"><b>11</b>What I need from you</a>
-    <a href="#unverified"><b>12</b>What we could not verify</a>
+    <a href="#access"><b>06</b>Access &amp; automation</a>
+    <a href="#instead"><b>07</b>What to do instead</a>
+    <a href="#plan"><b>08</b>The 90-day plan</a>
+    <a href="#engine"><b>09</b>The content engine</a>
+    <a href="#kill"><b>10</b>Kill criteria</a>
+    <a href="#risk"><b>11</b>Risk register</a>
+    <a href="#need"><b>12</b>What I need from you</a>
+    <a href="#unverified"><b>13</b>What we could not verify</a>
   </nav>
 
   <main>
@@ -780,8 +781,158 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
   </section>
 
   <!-- ============ 06 ============ -->
+  <section id="access">
+    <div class="sec-head"><span class="sec-num">06 &mdash; Access &amp; automation</span><h2>Yes, it can be free. Here is exactly how.</h2></div>
+
+    <p class="lead">You asked whether there is genuinely no free way in. There is &mdash; for reading <em>and</em> for
+    automated posting. What there is not is a safe free way to do it with a GitHub scraper, and that distinction is
+    the whole section.</p>
+
+    <div class="tw"><table>
+      <thead><tr><th>What you want</th><th>Free?</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>Per-post impressions, engagements, profile visits, link clicks</td><td class="good">FREE</td><td><code>x.com/i/account_analytics</code> &mdash; already inside the Premium you pay for. Has a CSV export.</td></tr>
+        <tr><td><strong>Verified / Premium-subscriber impression share</strong></td><td class="good">FREE &mdash; and only here</td><td>Same page. <strong>This number does not exist in any API at any price</strong>, and no scraper returns it. UI-only, permanently.</td></tr>
+        <tr><td>Your full 879,420-person follower list</td><td class="good">FREE</td><td>The data archive. Pulling the same list through the API costs <strong>$879.42</strong>.</td></tr>
+        <tr><td>Unfollows over time</td><td class="good">FREE</td><td>Diff two archives 30 days apart. There is no "who unfollowed" endpoint anywhere &mdash; every paid method is also a diff.</td></tr>
+        <tr><td><strong>Your payout history and whether you have ever been suspended</strong></td><td class="good">FREE</td><td>Also in the archive: <code>ads-revenue-sharing.js</code> and <code>account-suspension.js</code>.</td></tr>
+        <tr><td><strong>Automated scheduled posting</strong></td><td class="good">FREE</td><td><strong>Buffer&rsquo;s free plan</strong> &mdash; 1 API key, 3,000 requests/month, X supported with automatic publishing. Official OAuth. No X developer account needed.</td></tr>
+        <tr><td>Always-on programmatic stats</td><td class="warn">~$6/month</td><td>Your own read-only developer app. Not free, but not a wall either.</td></tr>
+      </tbody>
+      <caption>Whoever told you "it costs money" was quoting the old <strong>$200/month Basic tier</strong>. That tier no
+      longer exists &mdash; X killed all subscription tiers on 6 February 2026 and replaced them with pay-per-use.</caption>
+    </table></div>
+
+    <div class="call ok">
+      <h4>The archive answers the question I have been nagging you about &mdash; for free</h4>
+      <p style="margin-bottom:0">A 2026 data archive contains <code>ads-revenue-sharing.js</code> (enrolment status,
+      dates, payout amounts) and <code>account-suspension.js</code>. <strong>That settles whether you are serving a
+      monetization suspension without needing the screenshot</strong>, and it gives me your entire payout history.
+      Two taps on your phone, no password, no API, zero risk.</p>
+    </div>
+
+    <h3>The OSS verdict &mdash; you were right to make me check</h3>
+    <p>Every serious candidate, status verified 27 July 2026 against GitHub, npm and PyPI directly:</p>
+
+    <div class="tw"><table>
+      <thead><tr><th>Project</th><th>Auth</th><th>Post?</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Postiz</strong> (33.8K&#9733;)</td><td class="good">official OAuth</td><td class="good">yes</td><td class="good"><strong>Best OSS scheduler.</strong> Pushed today, AGPL-3.0, self-hostable &mdash; but you bring your own X API key. Free software ≠ free API.</td></tr>
+        <tr><td>Rettiwt-API (885&#9733;)</td><td class="bad">your cookies</td><td>yes + scheduling</td><td class="bad"><strong>Works &mdash; and its own maintainer tells you not to.</strong> Issue #789: "Refrain from using <code>rettiwt.tweet.post</code>, if you don&rsquo;t want to get your account suspended."</td></tr>
+        <tr><td>twscrape (2.6K&#9733;)</td><td class="warn">account-cookie pool</td><td>read only</td><td class="warn">Healthiest free reader, actively maintained &mdash; but public data only. Cannot see your impressions. Its architecture <em>assumes accounts get burned.</em></td></tr>
+        <tr><td>twikit (4.6K&#9733;)</td><td>password or cookies</td><td>in theory</td><td class="bad"><strong>Broken since 18 March 2026.</strong> Issues #408/#409 still open; the last commit predates the break. <code>pip install twikit</code> gives you a dead library.</td></tr>
+        <tr><td>agent-twitter-client</td><td>cookies</td><td>yes</td><td class="bad"><strong>Dead.</strong> Repo 404s, npm formally deprecated. And elizaOS&rsquo;s own current plugin migrated to the <em>official paid API</em> &mdash; the biggest user of the free path abandoned it.</td></tr>
+        <tr><td>twitter-api-client</td><td>password</td><td>yes</td><td class="bad"><strong>Confirmed broken.</strong> The published package contains zero occurrences of <code>transaction</code> &mdash; it cannot send the header X has required since 2025.</td></tr>
+        <tr><td>snscrape (5.4K&#9733;)</td><td>none</td><td>no</td><td class="bad"><strong>Dead for X since 30 June 2023.</strong> Issue #996 open for three years.</td></tr>
+        <tr><td>x-follow-diff</td><td class="good">none &mdash; offline</td><td>no</td><td class="good">Purpose-built archive follower-differ. No API keys, no login, <strong>no network access at all.</strong> Safe &mdash; though the diff is two shell lines anyway.</td></tr>
+      </tbody>
+      <caption><strong>Winner for posting:</strong> Buffer Free, or Postiz self-hosted pointed at an official key.
+      <strong>Winner for reading:</strong> none of them &mdash; the free archive plus the free Premium CSV beats every scraper,
+      because the metric that predicts your money isn&rsquo;t public.</caption>
+    </table></div>
+
+    <h3>Why I will not point a cookie-based tool at this account</h3>
+    <p>Not caution. X names this exact technique, and states the penalty:</p>
+    <div class="exhibit">
+      <h4>Exhibit E &mdash; X Automation Rules, updated April 2026</h4>
+      <blockquote>&ldquo;you may post automated posts for entertainment, informational, or novelty purposes&rdquo;</blockquote>
+      <p style="margin:14px 0 0"><strong>&hellip;and, on the same page:</strong></p>
+      <blockquote style="margin-top:10px">&ldquo;Use non-API-based forms of automation, such as scripting the X website.
+      <strong>The use of these techniques may result in the permanent suspension of your account.</strong>&rdquo;</blockquote>
+      <cite><a href="https://help.x.com/en/rules-and-policies/x-automation">help.x.com &middot; automation rules</a></cite>
+    </div>
+    <p><strong>Read the first quote again.</strong> Automated posting of your own content is explicitly <em>permitted</em>.
+    This was never a question of whether you may automate. It is only a question of which rail you automate over.</p>
+
+    <div class="call kill">
+      <h4>The observed enforcement, not the theory</h4>
+      <ul>
+        <li>Rettiwt issue #884, open, 23 June 2026: <em>"It gets suspended within 3 hours to 3 days"</em> &mdash; on residential,
+        ISP <strong>and</strong> mobile proxies. A commenter: <em>"I tried it with my <strong>2010 accounts</strong>&hellip;
+        They&rsquo;ve all been suspended. They&rsquo;re being suspended at a rate of one like or repost per minute.
+        I&rsquo;m not creating any posts."</em> <strong>Same account vintage as yours. Age is not protective.</strong></li>
+        <li>twikit issue #314: <em>"Just lost a 4+ yr old account with <strong>premium+</strong>&hellip; never getting anywhere
+        close to rate limits."</em> <strong>Premium is not protective either.</strong></li>
+        <li>The detection is <strong>TLS fingerprinting</strong> &mdash; a script&rsquo;s network handshake looks different from
+        a browser&rsquo;s regardless of IP. <strong>You cannot proxy your way out of it.</strong></li>
+      </ul>
+      <p style="margin-bottom:0">And from X&rsquo;s own EU transparency filing for H2 2025:
+      <strong>17,682,195 account suspensions</strong> under the policy containing "unauthorized automation", in six months.
+      <strong>96.9%</strong> machine-detected. Appeal reversal rate for suspension: <strong>3.75%</strong>.
+      Appeal reversal rate for monetization restriction: <strong>0%</strong> &mdash; 4,475 complaints, zero reversed.</p>
+    </div>
+
+    <p>There is also an emerging signal worth knowing, <span class="chip c-un">single-sourced</span> so treat it as a
+    risk flag rather than established policy: automation-flagged locks are reportedly being routed to a
+    <strong>biometric palm scan</strong> that can only be completed in the official mobile app on a real phone.
+    One low-volume user who declined reported a month with no response. The old comfort of "worst case I just do a
+    captcha" may no longer apply.</p>
+
+    <div class="call act">
+      <h4>The arithmetic on that trade</h4>
+      <p style="margin-bottom:0">You would be risking a 16-year-old, 879,420-follower account &mdash; which this report
+      values at <strong>~$42 per post</strong> pointed at your own offers &mdash; to save <strong>about $15 a month</strong>.
+      Even at a generous 1% annual chance of suspension the expected loss dwarfs the saving, and the observed rate for
+      an account like yours is nowhere near 1%. <strong>It is not a close call. Pay the $6, or use Buffer Free.</strong></p>
+    </div>
+
+    <h3>The recommended build &mdash; $0 to $36/month, nothing touches your password</h3>
+    <ol>
+      <li><strong>Layer 0, free, today.</strong> Data archive from your phone &rarr; full follower list, every post, payout
+      history, suspension history. Repeat in 30 days and diff for a complete unfollower report. Plus the analytics CSV,
+      monthly &mdash; the only source of verified-impression share that exists.</li>
+      <li><strong>Layer 1, reading, ~$6/month.</strong> A read-only developer app, polling once daily just before 23:59 UTC.
+      Resources are de-duplicated within a 24-hour window, so <strong>hourly polling costs the same as daily</strong> &mdash;
+      that detail alone turns a naive $144/month design into $6.</li>
+      <li><strong>Layer 2, posting, free.</strong> Buffer&rsquo;s free plan. The queue holds 10 pending posts per channel,
+      so the engine is a top-up job running twice a day rather than a bulk loader. 20 posts/day uses 20% of the free quota.</li>
+    </ol>
+
+    <div class="call kill">
+      <h4>One irreversible detail &mdash; get this wrong once and it is permanent</h4>
+      <p style="margin-bottom:0"><strong>You must create the developer app while logged in as @AltVaulz.</strong> The cheap
+      $0.001 "owned reads" rate applies only when the app owner <em>is</em> the account owner. If I create it, every read
+      costs <strong>5&times; more</strong> and we lose access to organic metrics entirely. You create it, you send me the keys.
+      Set a <strong>$50 spending cap</strong> at the same time so a bug can never run away.</p>
+    </div>
+
+    <div class="call act">
+      <h4>The cost lever that will matter more than everything else</h4>
+      <p style="margin-bottom:0">A plain post through the API costs <strong>$0.015</strong>. A post <strong>containing a
+      link costs $0.200</strong> &mdash; over thirteen times more. At 20 posts a day that is <strong>$9/month without links
+      versus $120/month with them.</strong> For an affiliate account this is the single biggest number in the build, and it
+      points the same direction as X&rsquo;s algorithm already does: <strong>keep links out of the post body.</strong></p>
+    </div>
+
+    <h4>What no amount of money can buy</h4>
+    <ul>
+      <li><strong>Verified/Premium impression share</strong> &mdash; UI only, forever. Manual CSV or nothing.</li>
+      <li><strong>Monetization eligibility state</strong> &mdash; no endpoint exists. <code>x.com/i/monetization</code> only.</li>
+      <li><strong>Auto-follow, auto-like, auto-quote</strong> &mdash; removed from all self-serve tiers on 20 April 2026
+      <em>and</em> separately prohibited. There is no growth-hacking layer available at any price.</li>
+      <li><strong>Organic metrics on posts older than 30 days</strong> &mdash; your March/April posts are 117+ days old.
+      Only the CSV reaches them.</li>
+    </ul>
+
+    <div class="call">
+      <h4>Two things you already pay for, and one you should not buy</h4>
+      <p><strong>Use:</strong> the analytics page and the free archive. <strong>Do not buy:</strong> X Pro (TweetDeck) is
+      <strong>Premium+ only at $40/month</strong> &mdash; a $384/year upgrade for scheduling that Buffer Free does better
+      for nothing. Premium grants zero API credits and zero discount.</p>
+      <p style="margin-bottom:0"><strong>And one inference to confirm:</strong> the 5M-impression bar is a <em>rolling</em>
+      90-day window, and you have been dormant since 1 April. You are near-certainly out of eligibility right now &mdash;
+      but it self-heals the moment you start posting. That is read off the stated rule plus your dormancy,
+      <span class="chip c-un">not off your account</span>.</p>
+    </div>
+
+    <p style="margin-top:24px"><strong>What I will never ask for, and you should never give anyone: your password, your
+    2FA seed, or your browser cookies.</strong> The cookie alone bypasses both your password and your two-factor
+    &mdash; X&rsquo;s own policy classes sharing it as account compromise. No part of this build needs any of them.</p>
+  </section>
+
+  <!-- ============ 07 ============ -->
   <section id="instead">
-    <div class="sec-head"><span class="sec-num">06 &mdash; Reallocation</span><h2>Where the money actually is</h2></div>
+    <div class="sec-head"><span class="sec-num">07 &mdash; Reallocation</span><h2>Where the money actually is</h2></div>
 
     <div class="money" style="border-color:#1F5F51">
       <div class="top">Lifetime creator payouts</div>
@@ -827,7 +978,7 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
 
   <!-- ============ 07 ============ -->
   <section id="plan">
-    <div class="sec-head"><span class="sec-num">07 &mdash; Execution</span><h2>The 90-day plan</h2></div>
+    <div class="sec-head"><span class="sec-num">08 &mdash; Execution</span><h2>The 90-day plan</h2></div>
 
     <p class="lead">Only run this if you want the answer badly enough to pay 90 days for it. Every phase has a hard gate.
     If a gate fails, you stop &mdash; that is the point of having them.</p>
@@ -929,7 +1080,7 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
 
   <!-- ============ 08 ============ -->
   <section id="engine">
-    <div class="sec-head"><span class="sec-num">08 &mdash; Production</span><h2>The content engine</h2></div>
+    <div class="sec-head"><span class="sec-num">09 &mdash; Production</span><h2>The content engine</h2></div>
 
     <h3>Rules that are not negotiable</h3>
     <div class="tw"><table>
@@ -997,7 +1148,7 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
 
   <!-- ============ 09 ============ -->
   <section id="kill">
-    <div class="sec-head"><span class="sec-num">09 &mdash; Discipline</span><h2>Kill criteria</h2></div>
+    <div class="sec-head"><span class="sec-num">10 &mdash; Discipline</span><h2>Kill criteria</h2></div>
     <p class="lead">Agreed in advance, so the decision is arithmetic rather than mood.</p>
 
     <h4>Stop immediately, at any point, if</h4>
@@ -1022,7 +1173,7 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
 
   <!-- ============ 10 ============ -->
   <section id="risk">
-    <div class="sec-head"><span class="sec-num">10 &mdash; Risk</span><h2>What can go wrong, ranked by likelihood</h2></div>
+    <div class="sec-head"><span class="sec-num">11 &mdash; Risk</span><h2>What can go wrong, ranked by likelihood</h2></div>
 
     <div class="tw"><table>
       <thead><tr><th>#</th><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
@@ -1044,46 +1195,68 @@ footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var
 
   <!-- ============ 11 ============ -->
   <section id="need">
-    <div class="sec-head"><span class="sec-num">11 &mdash; Blocking</span><h2>What I need from you</h2></div>
+    <div class="sec-head"><span class="sec-num">12 &mdash; Blocking</span><h2>What I need from you</h2></div>
 
-    <div class="call kill">
-      <h4>1. Your country &mdash; this is blocking and I will not guess it</h4>
-      <p style="margin-bottom:0">116 countries can be paid. <strong>Brazil, Pakistan, Russia, Ukraine, China and Nepal cannot.</strong>
-      If you are in one of those, X monetization is impossible for you and nothing in this document matters &mdash; we go
-      straight to section 06. Tell me and I will check the live list against it.</p>
+    <p class="lead">About 35 minutes of your time, across two sessions. Nothing here involves your password.</p>
+
+    <div class="call ok">
+      <h4>Answered &mdash; you&rsquo;re in the USA</h4>
+      <p style="margin-bottom:0">On the payout list. TikTok Creator Rewards available. Meta and Snapchat programmes available.
+      And <strong>risk 7 is eliminated</strong> &mdash; the paused home-region weighting change was built to defund
+      <em>overseas</em> accounts monetizing US politics. As a US operator it protects you rather than targeting you.
+      You&rsquo;d also be eligible for X&rsquo;s $1M Article prize, which is US-residents-only.</p>
     </div>
 
-    <div class="call act">
-      <h4>2. Two screenshots &mdash; 60 seconds</h4>
-      <ul style="margin-bottom:0">
-        <li><code>x.com/i/monetization</code> &mdash; shows whether you are already serving a suspension, and your real progress
-        toward the 5M bar. This is the single highest-value thing you can send me.</li>
-        <li>Analytics &rarr; <strong>Last 3 months</strong> &mdash; impressions, engagement rate, follower chart.</li>
-      </ul>
-    </div>
+    <h3>Today &mdash; 9 minutes, all free, all zero-risk</h3>
 
-    <div class="call act">
-      <h4>3. The analytics CSV</h4>
-      <p style="margin-bottom:0">Analytics &rarr; set range &rarr; Export. 30 days at a time, back to January. This settles
-      the follower-loss question, which no external tool on earth can answer any more &mdash; Social Blade dropped X entirely
-      and every other tracker is bot-walled.</p>
-    </div>
+    <ul class="check">
+      <li><b>1. Screenshot x.com/i/monetization &mdash; 2 min</b><span>Your verified-follower count, your progress toward the
+      5M bar, and whether you are currently serving a suspension from the 3 March armed-conflict rule. No endpoint exists for
+      this at any price &mdash; it is this screen or nothing.</span></li>
+      <li><b>2. Request your data archive &mdash; 2 min, then wait</b><span>Phone app &rarr; your avatar &rarr;
+      Settings and privacy &rarr; Your account &rarr; <strong>Your X data</strong> &rarr; verify with the emailed code &rarr;
+      Request data. Gives me your full follower list, every post, your payout history and your suspension history.
+      <strong>Set a reminder to request a second one in 30 days</strong> &mdash; the diff is your free unfollower report.
+      ⚠ X&rsquo;s own two help pages disagree on whether mobile asks for your password. <strong>If it asks, you type it.
+      Never send it to me.</strong></span></li>
+      <li><b>3. Export the analytics CSV &mdash; 5 min</b><span><code>x.com/i/account_analytics</code> &rarr; Last 3 months
+      &rarr; screenshot the summary &rarr; Export the CSV (30 days per file). <strong>Also tell me the column headings.</strong>
+      That page is login-gated and undocumented, so I genuinely do not know whether the verified-impression split survives
+      the export or only appears on screen &mdash; and that one detail decides whether your most important metric can ever
+      be automated or stays manual forever.</span></li>
+    </ul>
 
+    <h3>This week &mdash; 15 minutes, unlocks the automated dashboard</h3>
+
+    <ul class="check">
+      <li><b>4. Create the developer app &mdash; 10 min</b><span>🔴 <strong>You must be signed in as @AltVaulz when you do
+      this</strong> or we permanently lose the 5&times; read discount and organic-metric access.
+      <code>console.x.com</code> &rarr; create a project and app &rarr; describe the use case honestly as scheduled original
+      posts and own-account analytics for a single owned account (the description is contractually binding) &rarr; generate
+      <strong>OAuth 2.0</strong> credentials &rarr; load $20 of credits and <strong>set a $50 spending cap</strong> so a bug
+      can never run away. Send me the Client ID and Secret. Scopes stay read-only &mdash; never <code>tweet.write</code> on
+      this app.</span></li>
+      <li><b>5. Connect Buffer &mdash; 5 min</b><span>Sign up free at buffer.com &rarr; Connect a channel &rarr; X &rarr;
+      authorise in your own browser (I never see a credential) &rarr; Settings &rarr; API &rarr; send me the key.
+      If X doesn&rsquo;t appear as a free connectable channel, tell me and I&rsquo;ll switch to the direct API path.</span></li>
+    </ul>
+
+    <h3>One answer, no clicking</h3>
     <div class="call">
-      <h4>4. Confirm the rebrand</h4>
-      <p style="margin-bottom:0">Your avatar and banner date from 30 August 2025 and Premium from 1 September 2025.
-      Did you rebrand the account to "NO FILTER ZONE" around then &mdash; and has it been yours continuously since 2011?</p>
+      <h4>6. Confirm continuous ownership</h4>
+      <p style="margin-bottom:0">Your avatar and banner both date from 30 August 2025 and Premium activated 1 September 2025.
+      <strong>Did you own the account before that, and is the Aug/Sep 2025 change a rebrand of your own account?</strong>
+      It matters for monetization review and I will not assume it.</p>
     </div>
 
-    <p style="margin-top:26px"><strong>What I will not ask for: your password.</strong> A login from a datacentre IP is one of
-    the worst possible triggers for an account lock, and there is nothing I would learn that a CSV export doesn&rsquo;t already
-    give me. If you ever want live access, the right route is a read-only developer app under your own account &mdash; and
-    I&rsquo;ll walk you through it click by click when the numbers say it is worth the few dollars a month.</p>
+    <p style="margin-top:26px"><strong>What I will never ask for, and you should never give anyone: your password, your 2FA
+    seed, or your browser cookies.</strong> The cookie alone bypasses both your password and your two-factor. No part of
+    this build needs any of them.</p>
   </section>
 
   <!-- ============ 12 ============ -->
   <section id="unverified">
-    <div class="sec-head"><span class="sec-num">12 &mdash; Honesty</span><h2>What we could not verify</h2></div>
+    <div class="sec-head"><span class="sec-num">13 &mdash; Honesty</span><h2>What we could not verify</h2></div>
     <p class="lead">Stated plainly so nothing here gets quoted back as fact.</p>
     <ul>
       <li><strong>Your follower trajectory, peak and decay rate &mdash; permanently unobtainable.</strong> Social Blade discontinued X;

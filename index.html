@@ -1,0 +1,937 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>@AltVaulz — Forensic Report &amp; Monetization Verdict</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0E14'/%3E%3Cpath d='M7 8h5l4.2 6L20.5 8H25l-6.6 9.2L25.4 26h-5.1l-4.5-6.4L11.1 26H7l7-9.6z' fill='%23F0A830'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600;800&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#0B0E14;
+  --ink-2:#11151E;
+  --slate:#171D29;
+  --line:#242C3B;
+  --line-soft:#1B2231;
+  --paper:#E9E5DA;
+  --paper-ink:#14171F;
+  --text:#C9D1DE;
+  --text-dim:#7F8B9E;
+  --confirmed:#4DD8B0;
+  --corrected:#F0A830;
+  --prohibited:#FF5C4D;
+  --unverified:#6E7B90;
+  --measure:70ch;
+  --mono:'Martian Mono',ui-monospace,monospace;
+  --data:'JetBrains Mono',ui-monospace,monospace;
+  --body:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--text);
+  font-family:var(--body);font-size:18px;line-height:1.62;font-weight:400;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--corrected);color:var(--ink)}
+a{color:var(--confirmed);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--corrected)}
+:focus-visible{outline:2px solid var(--corrected);outline-offset:3px}
+
+/* ---------- shell ---------- */
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+.col{max-width:var(--measure)}
+
+/* ---------- hero: the gap ---------- */
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.stamp{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--corrected);display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+}
+.stamp span{color:var(--text-dim)}
+.gap{margin:44px 0 0;display:grid;gap:6px}
+.gap-row{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.figure-hollow{
+  font-family:var(--mono);font-weight:800;line-height:.86;
+  font-size:clamp(56px,13vw,168px);letter-spacing:-.045em;
+  color:transparent;-webkit-text-stroke:1.5px var(--unverified);
+  animation:draw 1.1s ease-out both;
+}
+.figure-solid{
+  font-family:var(--mono);font-weight:800;line-height:1;
+  font-size:clamp(30px,5.4vw,64px);letter-spacing:-.03em;color:var(--corrected);
+  animation:snap .5s .8s cubic-bezier(.2,.9,.3,1.4) both;
+}
+.gap-label{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--text-dim);
+}
+.gap-label b{color:var(--text);font-weight:600}
+@keyframes draw{from{opacity:0;letter-spacing:.02em}to{opacity:1}}
+@keyframes snap{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+.thesis{
+  margin:38px 0 0;max-width:64ch;font-size:clamp(20px,2.5vw,27px);line-height:1.42;
+  color:#E4EAF3;font-weight:400;
+}
+.thesis em{font-style:italic;color:var(--corrected)}
+
+/* ---------- provenance meter ---------- */
+.meter{margin:44px 0 0;border:1px solid var(--line);background:var(--ink-2);padding:20px 22px;max-width:760px}
+.meter h3{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-dim);margin:0 0 14px;
+}
+.bar{display:flex;height:9px;overflow:hidden;background:var(--line-soft)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px}
+.legend div{font-family:var(--data);font-size:11.5px;color:var(--text-dim);display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;flex:none;border-radius:50%}
+.meter p{font-family:var(--body);font-size:15px;color:var(--text-dim);margin:14px 0 0;line-height:1.5}
+
+/* ---------- layout with rail ---------- */
+.doc{display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px;padding:56px 0 90px;align-items:start}
+.toc{position:sticky;top:26px}
+.toc h4{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-dim);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.toc a{
+  display:block;font-family:var(--mono);font-size:11px;font-weight:400;line-height:1.35;
+  color:var(--text-dim);text-decoration:none;padding:7px 0;border-bottom:1px solid var(--line-soft);
+}
+.toc a:hover{color:var(--corrected)}
+.toc a b{color:var(--unverified);font-weight:600;margin-right:8px;font-size:10px}
+.toc a:hover b{color:var(--corrected)}
+
+/* ---------- sections ---------- */
+section{margin:0 0 74px;scroll-margin-top:26px}
+.sec-head{border-top:2px solid var(--corrected);padding-top:16px;margin-bottom:26px}
+.sec-num{
+  font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--corrected);
+  text-transform:uppercase;display:block;margin-bottom:10px;
+}
+h2{
+  font-family:var(--mono);font-weight:800;font-size:clamp(21px,3vw,31px);line-height:1.12;
+  letter-spacing:-.03em;color:#F2F5FA;margin:0;
+}
+h3{
+  font-family:var(--mono);font-weight:600;font-size:14px;letter-spacing:-.01em;color:#EAF0F8;
+  margin:40px 0 12px;line-height:1.3;
+}
+h4{
+  font-family:var(--mono);font-weight:600;font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--text-dim);margin:30px 0 10px;
+}
+p{margin:0 0 17px;max-width:var(--measure)}
+.lead{font-size:20.5px;line-height:1.55;color:#DDE4EE;max-width:64ch}
+strong{color:#F2F5FA;font-weight:600}
+ul,ol{max-width:var(--measure);padding-left:20px;margin:0 0 18px}
+li{margin:0 0 9px}
+code{font-family:var(--data);font-size:.84em;background:var(--slate);padding:1px 6px;border:1px solid var(--line);color:var(--confirmed)}
+
+/* ---------- status chips ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border:1px solid;white-space:nowrap;
+  vertical-align:middle;
+}
+.c-ok{color:var(--confirmed);border-color:#1F5F51;background:#0E241F}
+.c-fix{color:var(--corrected);border-color:#6B4A14;background:#241A0B}
+.c-no{color:var(--prohibited);border-color:#6B2A25;background:#240F0E}
+.c-un{color:var(--unverified);border-color:#333D4E;background:#141922}
+
+/* ---------- correction device (signature) ---------- */
+.fix{
+  border-left:3px solid var(--corrected);background:linear-gradient(90deg,#1E1708,transparent 88%);
+  padding:16px 20px;margin:0 0 16px;max-width:var(--measure);
+}
+.fix .was{
+  font-family:var(--data);font-size:14px;color:var(--unverified);text-decoration:line-through;
+  text-decoration-color:var(--prohibited);text-decoration-thickness:2px;
+}
+.fix .now{font-family:var(--data);font-size:14px;color:var(--corrected);font-weight:700}
+.fix .why{font-size:15.5px;color:var(--text-dim);margin-top:8px;line-height:1.5}
+.arrow{color:var(--text-dim);font-family:var(--data);margin:0 9px}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);background:var(--ink-2)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-family:var(--data);font-size:13px}
+th{
+  text-align:left;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--text-dim);padding:12px 14px;border-bottom:1px solid var(--line);
+  background:var(--slate);white-space:nowrap;
+}
+td{padding:11px 14px;border-bottom:1px solid var(--line-soft);color:var(--text);vertical-align:top;line-height:1.45}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#141A25}
+td.num{color:#F2F5FA;font-weight:700;white-space:nowrap}
+td.good{color:var(--confirmed);font-weight:700}
+td.bad{color:var(--prohibited);font-weight:700}
+td.warn{color:var(--corrected);font-weight:700}
+caption{
+  caption-side:bottom;text-align:left;font-family:var(--body);font-size:14px;color:var(--text-dim);
+  padding:12px 14px;border-top:1px solid var(--line-soft);line-height:1.5;
+}
+
+/* ---------- callouts ---------- */
+.call{border:1px solid var(--line);padding:22px 24px;margin:0 0 22px;max-width:var(--measure);background:var(--ink-2)}
+.call.kill{border-color:#6B2A25;background:#1A0D0C}
+.call.act{border-color:#6B4A14;background:#1A1409}
+.call.ok{border-color:#1F5F51;background:#0C1D1A}
+.call h4{margin-top:0}
+.call p:last-child,.call ul:last-child,.call ol:last-child{margin-bottom:0}
+
+/* the money line */
+.money{
+  border:1px solid var(--line);background:var(--ink-2);padding:30px 28px;margin:0 0 24px;max-width:var(--measure);
+}
+.money .top{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+.money .big{font-family:var(--mono);font-weight:800;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.035em;color:var(--prohibited)}
+.money .sub{font-family:var(--body);font-size:17px;color:var(--text-dim);margin-top:14px;line-height:1.5}
+
+/* paper exhibit */
+.exhibit{background:var(--paper);color:var(--paper-ink);padding:26px 28px;margin:0 0 22px;max-width:var(--measure)}
+.exhibit h4{color:#5A5142;margin-top:0}
+.exhibit p{color:#2A2F3A}
+.exhibit strong{color:#0B0E14}
+.exhibit blockquote{
+  margin:0;font-size:18px;line-height:1.5;font-style:italic;color:#14171F;
+  border-left:3px solid #B9AE95;padding-left:16px;
+}
+.exhibit cite{display:block;font-family:var(--mono);font-size:10px;font-style:normal;letter-spacing:.1em;
+  text-transform:uppercase;color:#6B6252;margin-top:12px}
+.exhibit a{color:#7A5410}
+
+/* checklist */
+.check{list-style:none;padding:0;max-width:var(--measure)}
+.check li{
+  display:grid;grid-template-columns:26px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-soft);margin:0;
+}
+.check li::before{
+  content:"";width:15px;height:15px;border:1.5px solid var(--corrected);margin-top:5px;display:block;
+}
+.check b{font-family:var(--mono);font-size:13px;font-weight:600;color:#F2F5FA;display:block;margin-bottom:4px;line-height:1.35}
+.check span{font-size:15.5px;color:var(--text-dim);line-height:1.5}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 60px}
+footer p{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--text-dim);line-height:1.9;max-width:none}
+
+@media(max-width:900px){
+  .doc{grid-template-columns:1fr;gap:0;padding-top:34px}
+  .toc{position:static;margin-bottom:44px;border:1px solid var(--line);padding:18px 20px;background:var(--ink-2)}
+  body{font-size:17px}
+  .hero{padding:48px 0 40px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="stamp">
+    <b>Forensic report</b><span>@AltVaulz &middot; "NO FILTER ZONE"</span><span>27 July 2026</span><span>17 research agents &middot; 40 claims fact-checked</span>
+  </div>
+
+  <div class="gap">
+    <div class="gap-row">
+      <div class="figure-hollow">879,420</div>
+    </div>
+    <div class="gap-label">followers &middot; <b>what X pays you for them: nothing</b></div>
+    <div class="gap-row" style="margin-top:26px">
+      <div class="figure-solid">$13.80&ndash;$26.10</div>
+      <div class="gap-label">per quarter, <b>if you hit every X target</b></div>
+    </div>
+  </div>
+
+  <p class="thesis">
+    X&rsquo;s minimum payout is <strong>$30</strong>, and unpaid balances expire after 90 days.
+    Qualifying for the programme at the eligibility floor means you get paid <em>nothing, ever.</em>
+    That is not pessimism &mdash; it is arithmetic, and it ends the revenue-share question before the niche question starts.
+  </p>
+
+  <div class="meter">
+    <h3>Provenance of every number on this page</h3>
+    <div class="bar" role="img" aria-label="28 confirmed, 5 wrong, 4 unverifiable, 3 misleading">
+      <i style="width:70%;background:var(--confirmed)"></i>
+      <i style="width:12.5%;background:var(--prohibited)"></i>
+      <i style="width:10%;background:var(--unverified)"></i>
+      <i style="width:7.5%;background:var(--corrected)"></i>
+    </div>
+    <div class="legend">
+      <div><span class="dot" style="background:var(--confirmed)"></span>28 confirmed against a primary source</div>
+      <div><span class="dot" style="background:var(--prohibited)"></span>5 found wrong</div>
+      <div><span class="dot" style="background:var(--unverified)"></span>4 unverifiable</div>
+      <div><span class="dot" style="background:var(--corrected)"></span>3 misleading in context</div>
+    </div>
+    <p>Every claim was researched once, then attacked by a second agent whose only job was to refute it.
+    Numbers that failed are struck through in amber blocks throughout. Anything still unproven is
+    labelled <span class="chip c-un">unverified</span> and must not be quoted as fact.</p>
+  </div>
+</header>
+
+<div class="doc">
+
+  <nav class="toc" aria-label="Contents">
+    <h4>Contents</h4>
+    <a href="#found"><b>01</b>What we found</a>
+    <a href="#worth"><b>02</b>What the followers are worth</a>
+    <a href="#math"><b>03</b>The math</a>
+    <a href="#news"><b>04</b>Why news fails</a>
+    <a href="#video"><b>05</b>The video idea</a>
+    <a href="#instead"><b>06</b>What to do instead</a>
+    <a href="#plan"><b>07</b>The 90-day plan</a>
+    <a href="#engine"><b>08</b>The content engine</a>
+    <a href="#kill"><b>09</b>Kill criteria</a>
+    <a href="#risk"><b>10</b>Risk register</a>
+    <a href="#need"><b>11</b>What I need from you</a>
+    <a href="#unverified"><b>12</b>What we could not verify</a>
+  </nav>
+
+  <main>
+
+  <!-- ============ 01 ============ -->
+  <section id="found">
+    <div class="sec-head"><span class="sec-num">01 &mdash; Forensics</span><h2>What we found</h2></div>
+
+    <p class="lead">Everything below came from X&rsquo;s own API and archives, without touching your account.
+    Three separate sources agreed on each figure before it was written down.</p>
+
+    <div class="tw"><table>
+      <thead><tr><th>Fact</th><th>Value</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Followers, exact</td><td class="num">879,420</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Following</td><td class="num">73</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Total posts ever</td><td class="num">10,041</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Media items ever posted</td><td class="num">253</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Account created</td><td class="num">10 April 2010</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Premium active since</td><td class="num">1 September 2025</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Last post</td><td class="num">1 April 2026, 17:48 UTC</td><td><span class="chip c-ok">confirmed</span></td></tr>
+        <tr><td>Days dormant</td><td class="num">116</td><td><span class="chip c-ok">confirmed</span></td></tr>
+      </tbody>
+      <caption>Pulled from X&rsquo;s GraphQL <code>UserByScreenName</code> endpoint (rest_id 131480042), cross-checked against
+      <code>api.fxtwitter.com</code> and <code>api.vxtwitter.com</code>. Snowflake ID decoding confirmed the post timestamps.</caption>
+    </table></div>
+
+    <h3>10,041 posts. 253 of them were your own media.</h3>
+    <p>The account is overwhelmingly retweets and replies. Since <strong>16 January 2026</strong>, X pays only on
+    <strong>Verified Home Timeline impressions</strong> &mdash; replies, quote posts, profile visits and off-platform shares
+    earn <strong>zero</strong>. By today&rsquo;s rules, roughly 97.5% of everything this account has ever done is unpaid work.</p>
+
+    <h3>Three numbers I gave you earlier were wrong</h3>
+
+    <div class="fix">
+      <div><span class="was">133 likes on the final post</span><span class="arrow">&rarr;</span><span class="now">133 reposts, 3 likes, 0 replies, 8,381 views</span></div>
+      <div class="why">X&rsquo;s action bar hides the reply slot when a post has zero replies, and every number shifts one column left.
+      I read the shifted row. <strong>133 reposts against 3 likes is not an organic pattern</strong> &mdash; nothing real gets reposted
+      44&times; more than it gets liked. If engagement was ever bought on this account, that is where it shows, and it is a
+      monetization risk in its own right (see <a href="#risk">risk 5</a>).</div>
+    </div>
+
+    <div class="fix">
+      <div><span class="was">war posts ~2,500 median views</span><span class="arrow">&rarr;</span><span class="now">4,100&ndash;4,600 median</span></div>
+      <div class="why">The five war posts from 27 March to 1 April actually ran 3.6K / 3.4K / 4.6K / 4.8K / 8.4K.
+      The two sub-1,000 posts everyone was averaging in are <em>replies inside other people&rsquo;s threads</em>, not posts of yours.</div>
+    </div>
+
+    <div class="fix">
+      <div><span class="was">"nearly 1M followers"</span><span class="arrow">&rarr;</span><span class="now">879,420 &mdash; and shrinking on its own</span></div>
+      <div class="why">Background unfollow rates on X run 0.68%&ndash;2.3% per month
+      (<a href="https://arxiv.org/pdf/2401.13480">arXiv 2401.13480</a>, <a href="https://arxiv.org/pdf/1403.2732">arXiv 1403.2732</a>).
+      On 879,420 followers that is <strong>5,980 to 20,230 lost every month no matter what you post.</strong>
+      You only open analytics on posting days, so you only ever see it on posting days.</div>
+    </div>
+
+    <div class="call act">
+      <h4>One thing you should confirm</h4>
+      <p>Your profile picture and banner were both uploaded <strong>30 August 2025</strong>, and Premium started
+      <strong>1 September 2025</strong>. So the "NO FILTER ZONE" identity dates from late August 2025, on an account
+      that has existed since 2010.</p>
+      <p style="margin-bottom:0">That does not mean you haven&rsquo;t owned it since 2011 &mdash; it means you rebranded it around
+      then. <strong>Confirm that&rsquo;s what happened</strong>, because if the account changed hands at any point it changes the
+      resale and compliance picture completely.</p>
+    </div>
+
+    <h3>Your pivot landed in the worst month in X&rsquo;s history to attempt it</h3>
+    <ul>
+      <li><strong>3 March 2026</strong> &mdash; X made undisclosed AI-generated armed-conflict video a <strong>90-day monetization ban</strong>,
+      permanent on repeat. You started posting war clips weeks after this took effect.</li>
+      <li><strong>25&ndash;26 March 2026</strong> &mdash; X announced home-region payout weighting, explicitly to stop overseas accounts
+      earning from US politics. Musk paused it within hours after complaints. <strong>Paused is not cancelled.</strong></li>
+      <li><strong>1 April 2026</strong> &mdash; the account went silent.</li>
+    </ul>
+
+    <div class="call ok">
+      <h4>The one post that worked was not news</h4>
+      <p style="margin-bottom:0">Same account, same followers, same month: your local-AI / GPU build post did
+      <strong>24,986 views</strong>. Your war posts did <strong>4,100&ndash;4,600</strong>. That is a <strong>5.4&times;&ndash;6.1&times; lift</strong>,
+      and because it controls for every other variable, it is the single strongest piece of evidence in this entire report.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 ============ -->
+  <section id="worth">
+    <div class="sec-head"><span class="sec-num">02 &mdash; The asset</span><h2>What 879,420 followers are actually worth</h2></div>
+
+    <p class="lead">Close to nothing for X monetization. Here is the mechanism, not the opinion.</p>
+
+    <h3>Follower count is not an input to the algorithm</h3>
+    <p>xAI open-sourced the full For You algorithm on <strong>20 January 2026</strong>
+    (<a href="https://github.com/xai-org/x-algorithm">github.com/xai-org/x-algorithm</a>). Author follower count, author
+    reputation, TweepCred and PageRank appear <strong>zero times</strong> in the released code. Ranking is done by a
+    Grok-based transformer that looks only at <em>the viewer&rsquo;s</em> engagement history.</p>
+    <p>Worse: posts from accounts you follow get <strong>no floor</strong>. Your followers&rsquo; feeds put your post in a pool
+    against strangers&rsquo; posts, judged purely on predicted engagement. Your 879,420 followers buy a ticket into that
+    pool. Nothing else.</p>
+
+    <h3>The payable audience is 0.8% of the entire platform</h3>
+    <div class="exhibit">
+      <h4>Exhibit A &mdash; SpaceX Form S-1, filed 20 May 2026 (audited)</h4>
+      <blockquote>&ldquo;As of March 31, 2026, we reached approximately 6.3 million active paid subscribers, which was comprised
+      of approximately <strong>4.4 million X Premium and Premium+ paid subscribers</strong>&hellip; approximately
+      <strong>550 million MAUs</strong>.&rdquo;</blockquote>
+      <cite><a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026036936/spaceexplorationtechnologi.htm">sec.gov &middot; CIK 1181412</a></cite>
+    </div>
+    <p><strong>4.4M ÷ 550M = 0.80%.</strong> One monetizable viewer in every 125. At that density, a 3,600-view post
+    reaches roughly <strong>29 Premium users</strong> &mdash; and that is before subtracting profile visits, search and reposts,
+    none of which pay.</p>
+    <p>The widely-quoted <span class="chip c-no">wrong</span> figure of "14.2 million X Premium subscribers" has no primary source
+    and is contradicted by the audited filing by 3.2&times;. Do not let anyone model on it.</p>
+
+    <h3>Your reach, measured</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Measure</th><th>Value</th><th>Against 879,420 followers</th></tr></thead>
+      <tbody>
+        <tr><td>Median views per post</td><td class="num">3,600</td><td class="bad">0.409%</td></tr>
+        <tr><td>Best original post</td><td class="num">8,381</td><td class="warn">0.953%</td></tr>
+        <tr><td>Like rate, final post</td><td class="num">3 of 8,381</td><td class="bad">0.036%</td></tr>
+        <tr><td>Normal band for X creators</td><td class="num">0.5%&ndash;3%</td><td>&mdash;</td></tr>
+      </tbody>
+      <caption>You are running at roughly 1/14th to 1/80th of the floor of the normal band.</caption>
+    </table></div>
+
+    <div class="call ok">
+      <h4>The one gate you already pass &mdash; and it is the irrelevant one</h4>
+      <p style="margin-bottom:0">At 0.80% density, about <strong>7,035</strong> of your followers are Premium subscribers.
+      X requires <strong>500</strong>. You clear that bar 14&times; over. Everyone telling you "you have 879K followers so you
+      qualify" is reading the wrong number. <strong>The gate that binds is impressions.</strong></p>
+    </div>
+  </section>
+
+  <!-- ============ 03 ============ -->
+  <section id="math">
+    <div class="sec-head"><span class="sec-num">03 &mdash; Arithmetic</span><h2>The math that ends the conversation</h2></div>
+
+    <h3>What X actually pays per million impressions</h3>
+    <p>X publishes no rate. The <span class="chip c-un">unverified</span> "$8.50 per million" figure everyone repeats traces
+    back to SEO calculator sites with no stated methodology &mdash; one publishes a whole table of regional multipliers with
+    zero source, and lists Premium+ at $16/month when X actually charges $40. <strong>Treat every multiplier table you are
+    shown as fabricated.</strong></p>
+    <p>These are real payout screenshots, surfaced on X&rsquo;s own trending pages:</p>
+
+    <div class="tw"><table>
+      <thead><tr><th>Creator</th><th>Payout</th><th>Impressions</th><th>Per million</th></tr></thead>
+      <tbody>
+        <tr><td>@cashyams (6,378 followers)</td><td class="num">$80</td><td>29,000,000</td><td class="warn">$2.76</td></tr>
+        <tr><td>@Boomluck1zz</td><td class="num">$207</td><td>70,000,000</td><td class="warn">$2.96</td></tr>
+        <tr><td>@Asensii20</td><td class="num">$260</td><td>65,000,000</td><td class="warn">$4.00</td></tr>
+        <tr><td>@Jasp3r_0 (46.3K, music)</td><td class="num">$261</td><td>50,000,000</td><td class="warn">$5.22</td></tr>
+        <tr><td>"Claridan" (BlackHatWorld)</td><td class="num">$22.78</td><td>8,200,000</td><td class="warn">$2.78</td></tr>
+        <tr><td>"SocialManager" (BHW)</td><td class="num">$28</td><td>~10,000,000</td><td class="warn">$2.80</td></tr>
+      </tbody>
+      <caption>Planning band: <strong>$2.76 to $5.22 per million total impressions.</strong> X&rsquo;s head of product publicly called
+      one widely-shared high screenshot "fake. Not even in the program." If a plan quotes you above $50/M, the plan is fiction.</caption>
+    </table></div>
+
+    <h3>What you would have to post</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Goal</th><th>Impressions</th><th>Posts</th><th>Per day</th></tr></thead>
+      <tbody>
+        <tr><td>Hit the 5M eligibility gate in 90 days, at your median (3,600 views)</td><td>5,000,000</td><td>1,389</td><td class="bad">15.4/day</td></tr>
+        <tr><td>Same, at your best original post (8,381)</td><td>5,000,000</td><td>597</td><td class="warn">6.6/day</td></tr>
+        <tr><td>Same, at your best-ever post (24,986)</td><td>5,000,000</td><td>200</td><td class="good">2.2/day</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>And then what you get paid for it</h3>
+    <div class="money">
+      <div class="top">At exactly the 5M / 90-day eligibility floor</div>
+      <div class="big">$13.80 &ndash; $26.10</div>
+      <div class="sub">per quarter. X&rsquo;s minimum payout is <strong>$30</strong>. Balances do not accrue forever &mdash; the Program
+      Terms cap payouts at "the preceding 90 days", and on termination "if you have not yet met the Minimum Payment Threshold,
+      no amounts will be paid or owed to you."<br><br>
+      <strong style="color:var(--prohibited)">You clear the gate and the money expires before it reaches the threshold.</strong></div>
+    </div>
+
+    <h4>To clear just $30 in one 14-day cycle</h4>
+    <ul>
+      <li>At $3/M &mdash; 10,000,000 impressions per fortnight = 714,000/day = <strong>198 posts a day</strong> at your median</li>
+      <li>At $5/M &mdash; 6,000,000 per fortnight = 429,000/day = <strong>119 posts a day</strong></li>
+    </ul>
+
+    <h4>To earn real money</h4>
+    <div class="tw"><table>
+      <thead><tr><th>Target</th><th>At $3/M</th><th>At $5/M</th></tr></thead>
+      <tbody>
+        <tr><td>$1,000/month</td><td class="bad">333M/mo &mdash; 11.1M/day</td><td class="bad">200M/mo &mdash; 6.67M/day</td></tr>
+        <tr><td>$5,000/month</td><td class="bad">1.67B/mo</td><td class="bad">1.0B/mo &mdash; 33.3M/day</td></tr>
+      </tbody>
+      <caption>For scale: @Jasp3r_0 does ~100M impressions a month and earns <strong>$522/month</strong>. The closest real
+      comparables to your account &mdash; two accounts at 380K and 410K followers &mdash; earned <strong>$56 and $33 per month</strong>.</caption>
+    </table></div>
+
+    <div class="call kill">
+      <h4>The comparison that should actually decide this</h4>
+      <p>You are an affiliate marketer. Run your own 8,381-view post through both paths:</p>
+      <ul>
+        <li><strong>X revenue share:</strong> 8,381 impressions &times; $5/M = <strong style="color:var(--prohibited)">$0.042</strong></li>
+        <li><strong>Your own offer:</strong> 8,381 views &times; 1% CTR = 84 clicks &times; $0.50 EPC = <strong style="color:var(--confirmed)">$42</strong></li>
+      </ul>
+      <p style="margin-bottom:0">Same post. Same audience. <strong>A thousand times the money.</strong> Even after X&rsquo;s
+      link penalty &mdash; it demotes posts containing external links, so the link goes in your first reply, never the post
+      body &mdash; the affiliate path wins by two orders of magnitude.</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 ============ -->
+  <section id="news">
+    <div class="sec-head"><span class="sec-num">04 &mdash; Niche verdict</span><h2>News is the worst option on the board</h2></div>
+
+    <p class="lead">You asked for a news vertical because news is the most-watched thing in the world and gives you
+    endless daily posts. Both of those are true. Neither of them survives contact with X&rsquo;s 2026 payout rules.
+    There are six separate mechanisms, and each one breaks it on its own.</p>
+
+    <h3>1 &mdash; War and politics are a named restricted category</h3>
+    <div class="exhibit">
+      <h4>Exhibit B &mdash; X Content Monetization Policies, under <em>Restricted</em></h4>
+      <blockquote>&ldquo;<strong>Sensitive Content</strong>: Content relating to tragedy, conflict, mass violence, or exploitation
+      of controversial political or social issues. This includes: Natural or industrial disasters / Violent attacks against
+      civilians / Civic disorder / <strong>War and armed conflict</strong> / Debatable social issues.&rdquo;</blockquote>
+      <p style="margin:14px 0 0"><strong>The stated penalty:</strong> &ldquo;Limit amplification of your account via algorithmic
+      recommendations to accounts that do not follow you.&rdquo;</p>
+      <cite><a href="https://help.x.com/en/rules-and-policies/content-monetization-policy">help.x.com &middot; content monetization policy</a></cite>
+    </div>
+    <p>Read that penalty again, then look at your 0.41% reach. <strong>Capping you to in-network only is a precise
+    description of what already happened to you.</strong></p>
+
+    <h3>2 &mdash; Reposting other people&rsquo;s clips is prohibited, not merely restricted</h3>
+    <p>Same policy page, under <em>Prohibited</em> (meaning: not eligible for monetization at all):
+    <strong>"Engagement bait. Unoriginal or recycled content."</strong></p>
+    <p>Both of this account&rsquo;s eras map onto those two bullets exactly. "Retweet if you love&hellip;" is engagement bait.
+    Reposted war clips are unoriginal content.</p>
+
+    <h3>3 &mdash; X cut aggregator payouts by 40%, then announced another 20%</h3>
+    <div class="exhibit">
+      <h4>Exhibit C &mdash; Nikita Bier, X head of product, 12 April 2026</h4>
+      <blockquote>&ldquo;All aggregators had their payouts reduced to <strong>60%</strong> this cycle. We will add another
+      <strong>20%</strong> deduction in the next cycle. It became abundantly clear: flooding the timeline with 100 stolen
+      reposts and clickbait everyday crowded-out real creators.&rdquo;</blockquote>
+      <cite><a href="https://x.com/nikitabier/status/2043045929750794399">x.com/nikitabier</a> &middot; corroborated by TechCrunch, eMarketer, NBC News</cite>
+    </div>
+    <p>60% &times; 80% = <strong>48% of baseline.</strong> Your $2.76&ndash;$5.22/M becomes $1.44&ndash;$2.40/M.
+    And since July 2026, impressions on reposted material are <strong>credited to the original creator instead of you</strong>
+    &mdash; so reposting is now worth zero, not 48%.</p>
+
+    <h3>4 &mdash; "BREAKING" now carries a permanent deduction</h3>
+    <p>Bier again: <em>"The next step is to assign a permanent deduction to habitual bait posters who use 'BREAKING' on
+    every post."</em> One demonetized account had used it 91 times in a week. The 🚨BREAKING + clip + hashtags format
+    <em>is</em> the CTR engine of news aggregation, and it is now a named, permanently-penalised pattern.</p>
+
+    <h3>5 &mdash; Accounts doing exactly this have already been terminated</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Account</th><th>Followers</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Dom Lucre</strong></td><td class="num">1.7M</td><td class="bad">Demonetized specifically for reposting AI-generated war videos. Had been earning ~$55,000/year.</td></tr>
+        <tr><td>Disclose.tv</td><td class="num">~2M</td><td class="bad">Demonetized for stripping a photographer&rsquo;s watermark</td></tr>
+        <tr><td>@Rainmaker1973</td><td class="num">4.3M</td><td class="bad">Demonetized after sourcing 2,759 videos from one creator in 6 months</td></tr>
+        <tr><td><strong>Iran News 24</strong></td><td>&mdash;</td><td class="bad">Demonetized</td></tr>
+        <tr><td>Ethan Levins, American Citizen</td><td>&mdash;</td><td class="bad">Demonetized</td></tr>
+      </tbody>
+      <caption>Sources: <a href="https://www.forbes.com/sites/conormurray/2026/05/29/x-cracks-down-on-stolen-content-demonetizes-major-account-for-gaming-monetization-system/">Forbes, 29 May 2026</a>;
+      <a href="https://www.newsweek.com/x-conservative-influencers-demonitized-ai-11810362">Newsweek, 10 Apr 2026</a>.
+      Bier on Rainmaker: "You cannot get more shameless than this. This is your last day in the creator program."</caption>
+    </table></div>
+    <p><strong>Dom Lucre is your ceiling case.</strong> 1.7M followers, perfect execution of the war-repost model,
+    genuine virality &rarr; $55,000/year, then demonetized. You have roughly 1/50th of his engagement.</p>
+
+    <h3>6 &mdash; Nobody in this niche actually lives on X money</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Account</th><th>Followers</th><th>How they really monetize</th></tr></thead>
+      <tbody>
+        <tr><td>@Megatron_ron &mdash; "Breaking news | Geopolitics | War monitoring"</td><td class="num">663.4K</td><td>Ko-fi + Buy Me a Coffee + Telegram</td></tr>
+        <tr><td>@Faytuks</td><td class="num">274K</td><td>Buy Me a Coffee + Discord</td></tr>
+        <tr><td>@BNONews &mdash; a real wire service</td><td class="num">550.6K</td><td>Own site, subscriptions</td></tr>
+        <tr><td>@MarioNawfal</td><td class="num">3.7M</td><td>"24x7 Writers Covering News" &mdash; a payroll. $20K+ Space sponsorships</td></tr>
+        <tr><td>@unusual_whales</td><td class="num">4.8M</td><td>Own options-flow SaaS + API + Discord</td></tr>
+        <tr><td>@WatcherGuru</td><td class="num">4.5M</td><td>Own site</td></tr>
+      </tbody>
+      <caption>Two operators in your exact target niche, with <strong>fewer followers than you</strong>, run tip jars.
+      If X revenue share paid adequately for war-news monitoring, they wouldn&rsquo;t.</caption>
+    </table></div>
+    <p>And demand is falling: the Reuters Institute Digital News Report 2026 (48 markets, ~97,520 respondents) found US
+    usage of X for news dropped <strong>7 percentage points</strong> year-over-year, and among 18&ndash;24s globally X news
+    usage fell to <strong>15%</strong>.</p>
+
+    <div class="call act">
+      <h4>If you cannot let the news idea go</h4>
+      <p style="margin-bottom:0">The only defensible shape is <strong>finance / markets / crypto / AI-industry news, written
+      in your own words</strong>, with zero reposted media, no "BREAKING", and the source link in your first reply.
+      That is unrestricted, higher-CPM, and it is literally what unusual_whales and Watcher.Guru do. But understand what
+      you&rsquo;d be doing: converting a news business into a <em>commentary</em> business, where the value is your take,
+      not your speed. You cannot win the speed race. Mario Nawfal&rsquo;s bio says "24x7 Writers Covering News" &mdash;
+      that is a payroll, not a person.</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 ============ -->
+  <section id="video">
+    <div class="sec-head"><span class="sec-num">05 &mdash; The video idea</span><h2>The construction-girl videos</h2></div>
+    <p class="lead">A second research pass is running on this right now &mdash; six investigators on X&rsquo;s ad-friendly
+    policy for this content category, its AI-labelling rules, real payout data from accounts running it, and a
+    head-to-head of what one identical clip earns on X versus every other platform. This section fills in when it lands.</p>
+  </section>
+
+  <!-- ============ 06 ============ -->
+  <section id="instead">
+    <div class="sec-head"><span class="sec-num">06 &mdash; Reallocation</span><h2>Where the money actually is</h2></div>
+
+    <div class="money" style="border-color:#1F5F51">
+      <div class="top">Lifetime creator payouts</div>
+      <div class="big" style="color:var(--confirmed)">Meta $3B <span style="color:var(--text-dim);font-size:.5em">in 2025 alone</span></div>
+      <div class="sub" style="margin-top:18px"><strong style="color:var(--prohibited)">X: $45 million total. All creators. All time.</strong><br><br>
+      Meta paid roughly <strong>66&times; X&rsquo;s entire lifetime payout, in a single year</strong> &mdash; up 35% year-over-year,
+      with 60% of it going to Reels.</div>
+    </div>
+
+    <h3>Per-view rates, same clip, every platform</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Platform</th><th>Per million views</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>YouTube long-form</td><td class="good">$3,000&ndash;$7,000</td><td>Highest measured rate anywhere</td></tr>
+        <tr><td>Facebook in-stream (long-form)</td><td class="good">$1,000&ndash;$5,000</td><td></td></tr>
+        <tr><td>TikTok Creator Rewards</td><td class="good">$400&ndash;$1,200</td><td>Qualified views only, 60s minimum, US/UK/DE/FR</td></tr>
+        <tr><td>Facebook Reels</td><td class="warn">$20&ndash;$200</td><td>Sources disagree by ~15&times;; low band used for planning</td></tr>
+        <tr><td>YouTube Shorts</td><td class="warn">$10&ndash;$60</td><td>A trap &mdash; barely better than X</td></tr>
+        <tr><td><strong>X</strong></td><td class="bad">$2.76&ndash;$5.22</td><td>Last place, by a wide margin</td></tr>
+      </tbody>
+      <caption>Even at the most conservative Facebook figure, <strong>Facebook pays 4&ndash;40&times; more per view than X.
+      YouTube long-form pays 570&times;&ndash;2,500&times; more.</strong></caption>
+    </table></div>
+
+    <div class="call ok">
+      <h4>Meta Creator Fast Track &mdash; $9,000 of guaranteed money</h4>
+      <p>Launched 18 March 2026: <strong>$1,000/month at 100,000+ followers, $3,000/month at 1M+</strong>, guaranteed for
+      three months. Requires 15 Reels in 30 days across at least 10 different days. Content may be AI-generated and need
+      not be Facebook-exclusive.</p>
+      <p style="margin-bottom:0"><strong>The catch, and it is the cleanest illustration of your asset&rsquo;s real value:</strong>
+      it counts followers on <em>Instagram, TikTok, or YouTube only</em>. Your 879,420 X followers buy you exactly nothing.</p>
+    </div>
+
+    <h3>Ranked by expected dollars per hour of your time</h3>
+    <ol>
+      <li><strong>Move the content engine to Facebook per-view.</strong> Highest expected value, and you already know the playbook.</li>
+      <li><strong>Meta Creator Fast Track</strong> &mdash; guaranteed money, but you need the follower count on the right platforms first.</li>
+      <li><strong>Run @AltVaulz purely as affiliate top-of-funnel.</strong> Your existing competence. No X approval needed, no 5M
+      gate, no Stripe verification &mdash; and worth ~1,000&times; more per impression than revenue share.</li>
+      <li><strong>Sell the handle.</strong> A live market exists &mdash; SWAPD escrow, verified handles quoted $500&ndash;$50,000+.
+      But: completed sale prices are hidden, so <span class="chip c-un">any valuation you are quoted is invented</span>;
+      it violates X&rsquo;s terms (accounts are licensed, not owned); and <strong>if selling is on the table, stop posting now</strong>
+      &mdash; buyers screen for clean accounts, and every 3-like post on 879K followers is permanent public evidence.
+      Going quiet on 1 April was accidentally the right move for resale value.</li>
+    </ol>
+  </section>
+
+  <!-- ============ 07 ============ -->
+  <section id="plan">
+    <div class="sec-head"><span class="sec-num">07 &mdash; Execution</span><h2>The 90-day plan</h2></div>
+
+    <p class="lead">Only run this if you want the answer badly enough to pay 90 days for it. Every phase has a hard gate.
+    If a gate fails, you stop &mdash; that is the point of having them.</p>
+
+    <h3>Phase 0 &mdash; Hygiene. Days 1&ndash;7. Zero posting.</h3>
+    <p>Nothing gets posted until every item here is done. Posting first either wastes the run or triggers a strike.</p>
+
+    <ul class="check">
+      <li><b>Establish your country and check it against X&rsquo;s payout list</b><span>116 countries are supported.
+      <strong>Brazil, Pakistan, Russia, Ukraine, China and Nepal are absent.</strong> India, Nigeria, Turkey, Vietnam, the US and UK are present.
+      If you are in an unsupported country, payment is structurally impossible and everything below is wasted. <strong>Hard stop.</strong></span></li>
+      <li><b>Settings &rarr; Premium. Confirm the subscription is active and paid.</b><span>The API says Premium has been active
+      since 1 September 2025. If it is a complimentary grant rather than a paid subscription, X can withdraw it. Ten seconds to check.</span></li>
+      <li><b>Professional Tools &rarr; Monetization. Look for a suspension notice.</b><span>The 3 March 2026 AI-armed-conflict rule
+      carries a 90-day ban. You posted war clips weeks after it took effect. <strong>You may already be serving one</strong> &mdash;
+      if so, everything below is wasted until it expires. Hard stop.</span></li>
+      <li><b>Export the Post Activity CSV for 1 March &ndash; 1 April 2026</b><span>30-day maximum per export, 3,000-post cap, UTC.
+      This is the only way to get true impressions on the war posts &mdash; the API cannot help, because organic metrics only
+      exist for posts created in the last 30 days and those are 117 days old.</span></li>
+      <li><b>Request a data archive from the mobile app</b><span>Settings &rarr; Account &rarr; Your X data. The mobile path
+      does not ask for your password; the web path does. Two archives 30 days apart give a byte-exact diff of your follower
+      list &mdash; the only free way to actually settle "do people leave when I post".</span></li>
+      <li><b>Delete every reposted war clip, the "reply with 👀" post, and the @elonmusk monetization plea</b>
+      <span>Unoriginal content and engagement bait are in the <strong>prohibited</strong> tier, not merely restricted.
+      Leaving them up is leaving evidence.</span></li>
+      <li><b>Find out where the 133 reposts came from</b><span>133 reposts against 3 likes and 0 replies is not organic.
+      If engagement was bought at any point, stop and document it. X suspended revenue sharing for ~80% of Nigerian creators
+      in February 2026 using Grok to flag artificial engagement.</span></li>
+      <li><b>Complete the profile and turn on two-factor authentication</b><span>Display name, bio, avatar, <strong>header image</strong>,
+      verified email, 2FA. All are explicit eligibility requirements. Missing any one silently blocks payout.</span></li>
+      <li><b>Connect Stripe and complete identity verification</b><span>Required. Do it on day 1, not day 89.</span></li>
+      <li><b>Follow 200&ndash;500 real accounts in your chosen niche</b><span>You currently follow 73. On 13 July 2026 X shipped a
+      mutuals-visibility boost &mdash; Bier: "We noticed this data was missing from the algo." With 73 following you have almost
+      no mutuals and forfeit the newest distribution lever entirely.</span></li>
+      <li><b>Rewrite the bio and display name for the new vertical</b><span>Drop "NO FILTER ZONE" and "#NFZone". The handle
+      already has no relationship to the name. Pick one narrow subject and say it plainly.</span></li>
+      <li><b>Never share the password with anyone, including me</b><span>Use X Ads &rarr; Edit access &rarr; "Organic analyst"
+      (read-only, they sign in with their own handle), or export the CSVs yourself. A login from a datacentre IP triggers a lock,
+      and while locked your profile publicly displays an "unusual activity" notice.</span></li>
+    </ul>
+
+    <div class="call kill">
+      <h4>Phase 0 gate &mdash; end of day 7</h4>
+      <p style="margin-bottom:0">Country on the payout list &middot; no active monetization suspension &middot; Premium active,
+      2FA on, header up, email verified, Stripe connected &middot; prohibited posts deleted.
+      <strong>Any one fails &rarr; do not proceed. Fix it or stop.</strong></p>
+    </div>
+
+    <h3>Phase 1 &mdash; Distribution test. Days 8&ndash;37.</h3>
+    <p>The only question this phase answers: <strong>is this account algorithmically alive, or is it throttled?</strong>
+    You are not trying to make money. You are buying information for the price of 30 days.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Week</th><th>Output</th><th>Focus</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>8 original posts/day</td><td>Establish cadence. Zero links, zero reposts.</td></tr>
+        <tr><td class="num">2</td><td>10/day + 20 in-niche replies/day</td><td>Build mutuals</td></tr>
+        <tr><td class="num">3</td><td>12/day + first original video, your own voiceover</td><td>Test format weighting</td></tr>
+        <tr><td class="num">4</td><td>12/day + first X Article (1,000+ words)</td><td>Articles are weighted more heavily than short posts</td></tr>
+      </tbody>
+    </table></div>
+    <p>Measure daily: median views per post, <strong>verified impressions as a share of total</strong> (this is the number that
+    predicts your money), and follower delta. Request archive #2 on day 37 and diff it against #1.</p>
+
+    <div class="tw"><table>
+      <thead><tr><th>Day 37 metric</th><th>Go</th><th>Stop</th></tr></thead>
+      <tbody>
+        <tr><td>Median views/post, last 14 days</td><td class="good">≥ 15,000</td><td class="bad">&lt; 8,000 &mdash; distribution is dead</td></tr>
+        <tr><td>Verified impression share</td><td class="good">≥ 3%</td><td class="bad">&lt; 1% &mdash; no payable audience</td></tr>
+        <tr><td>30-day follower delta</td><td class="good">≥ &minus;3,000</td><td class="bad">worse than &minus;20,000 &mdash; active rejection</td></tr>
+        <tr><td>Trailing 30-day impressions</td><td class="good">≥ 500,000</td><td class="bad">&lt; 200,000 &mdash; out of the race</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Phase 2 &mdash; Does anything monetize at all? Days 38&ndash;67.</h3>
+    <p>Scale to 15&rarr;20 posts/day, add the affiliate hop (one offer, link in the first reply only), A/B the link position,
+    add two original videos a day. <strong>The critical measurement is not X impressions &mdash; it is affiliate revenue per
+    10,000 impressions versus X revenue-share value per 10,000 impressions.</strong> Prove the 1,000&times; gap on your own data.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Day 67 metric</th><th>Go</th><th>Stop</th></tr></thead>
+      <tbody>
+        <tr><td>Cumulative 60-day impressions</td><td class="good">≥ 2,500,000</td><td class="bad">&lt; 1,500,000</td></tr>
+        <tr><td>Affiliate revenue, month 2</td><td class="good">≥ $200</td><td class="bad">&lt; $50 &mdash; the audience doesn&rsquo;t convert either</td></tr>
+        <tr><td>Median views as volume rises</td><td class="good">flat or rising</td><td class="bad">falling &gt;30% &mdash; throttled for frequency</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Phase 3 &mdash; Decide. Days 68&ndash;97.</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Outcome</th><th>Meaning</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td class="good">X ≥ $300/qtr AND affiliate ≥ $1,000/mo</td><td>Top-decile outcome</td><td>Scale</td></tr>
+        <tr><td class="warn">X &lt; $100/qtr BUT affiliate ≥ $500/mo</td><td><strong>The likely outcome.</strong> The audience is real; X&rsquo;s payout is not</td><td>Kill revenue share as a goal. Run the account purely as affiliate top-of-funnel</td></tr>
+        <tr><td class="bad">X &lt; $100 AND affiliate &lt; $200/mo</td><td>90 days of daily work produced ~$700 annualised</td><td>Kill entirely</td></tr>
+      </tbody>
+      <caption>Stated flatly: <strong>you will land in row two or row three.</strong> Row one needs ~6.7M impressions a day,
+      which is 1,860 posts a day at your current median.</caption>
+    </table></div>
+  </section>
+
+  <!-- ============ 08 ============ -->
+  <section id="engine">
+    <div class="sec-head"><span class="sec-num">08 &mdash; Production</span><h2>The content engine</h2></div>
+
+    <h3>Rules that are not negotiable</h3>
+    <div class="tw"><table>
+      <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="bad">No reposts of anyone else&rsquo;s media, ever</td><td>Not with credit, not with a watermark, not cropped. Prohibited tier. Rainmaker1973 (4.3M) and Disclose.tv (~2M) were terminated for exactly this.</td></tr>
+        <tr><td class="bad">Never write "BREAKING"</td><td>Permanent deduction announced for habitual use</td></tr>
+        <tr><td class="bad">No "RT if", no "reply with 👀", no "comment X for Y"</td><td>Engagement bait is prohibited, not restricted</td></tr>
+        <tr><td class="bad">No armed-conflict content, period</td><td>90-day suspension since 3 March 2026, permanent on repeat. The policy also covers real footage: you may not mislead about the origin of any depiction of armed conflict. You cannot authenticate footage you did not shoot.</td></tr>
+        <tr><td class="bad">No external links in the post body</td><td>First reply or bio only. X&rsquo;s ranker predicts 19 engagement types and none is a link click, so linked posts are learned-demoted &mdash; there is nothing to appeal.</td></tr>
+        <tr><td class="bad">Never buy engagement</td><td>Grok flags artificial engagement at population scale</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The format X&rsquo;s own head of product told you to use</h3>
+    <div class="exhibit">
+      <blockquote>&ldquo;Think about one subject matter that you know more about than anyone else in the world&hellip; Post
+      <strong>one unexpected insight</strong> you picked from your experience in that area. <strong>Keep it under 5 sentences.</strong>
+      Do this <strong>every day for 6 months.</strong> If you stick to it, we will promote your account to others.&rdquo;</blockquote>
+      <cite><a href="https://x.com/nikitabier/status/1963498520805007470">Nikita Bier, 4 September 2025</a></cite>
+    </div>
+
+    <div class="tw"><table>
+      <thead><tr><th>Format</th><th>Per day</th><th>Spec</th></tr></thead>
+      <tbody>
+        <tr><td>Insight post</td><td class="num">12</td><td>Under 5 sentences. One concrete, testable, non-obvious claim. No hedging, no "thread 🧵", no emoji stacks.</td></tr>
+        <tr><td>Build / how-to</td><td class="num">4</td><td>Exactly the shape of your 24,986-view post: specific hardware, specific model, specific command, specific measured result. The numbers are the hook.</td></tr>
+        <tr><td>Original video, your voiceover</td><td class="num">2</td><td>Screen recording of a real thing working. Bier: "I recommend recording original videos with your own voice over."</td></tr>
+        <tr><td>In-niche replies</td><td class="num">20</td><td>Earn nothing since January 2026, but build mutuals &mdash; which X started weighting on 13 July 2026. Pure distribution investment.</td></tr>
+        <tr><td>X Article</td><td class="num">2/wk</td><td>1,000+ words, original. Weighted more heavily than short-form.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The pipeline you can automate</h3>
+    <ol>
+      <li><strong>Ingest, hourly.</strong> arXiv cs.AI feed, Hugging Face model-release API, GitHub trending, vendor changelogs
+      and pricing pages, Hacker News front page. <strong>Primary sources only, never another creator&rsquo;s post</strong> &mdash;
+      that is the whole difference between commentary and aggregation, and aggregation is the thing being defunded.</li>
+      <li><strong>Draft.</strong> One system prompt encoding the rules above. The output must be a <em>claim</em>, not a summary.
+      "X released Y" is aggregation. "Y is 40% cheaper per token than Z, but only above batch size 8 &mdash; here is the measured
+      number" is original. Generate 40 candidates a day, ship 20.</li>
+      <li><strong>Originality gate, scripted and mandatory.</strong> N-gram overlap check against the source text, reject above ~15%.
+      Then search the exact opening sentence &mdash; if it already exists on X, kill it. This is your defence against Grok&rsquo;s
+      duplicate detector, which since July 2026 runs at three times its previous rate.</li>
+      <li><strong>Your approval, 60 seconds a day.</strong> 20 items, thumbs up or down. Do not skip this. One mislabelled AI war
+      clip is a 90-day ban.</li>
+      <li><strong>Measurement.</strong> You create the developer app under your own X developer account &mdash; the cheap
+      "owned reads" rate of $0.001 per item only applies when the app owner is the account owner. At 200 posts polled daily
+      that is <strong>$6/month</strong>. If I owned the app it would be $30. Scopes: <code>tweet.read users.read offline.access</code>.
+      Never request write access. And <strong>never pull the follower list via API</strong> &mdash; 879,420 &times; $0.001 =
+      <strong>$879 per snapshot</strong>. Use the free archive diff instead.</li>
+    </ol>
+
+    <div class="call act">
+      <h4>Tools that are dead &mdash; don&rsquo;t waste time on them</h4>
+      <ul style="margin-bottom:0">
+        <li><strong>BlackMagic.so shut down 1 July 2026</strong></li>
+        <li><strong>Hypefury dropped X entirely</strong> &mdash; their own pricing page: "Does Hypefury still support 𝕏/Twitter? Nope!"</li>
+        <li><strong>Social Blade discontinued X</strong> &mdash; which is why no follower-history chart for your account exists anywhere</li>
+        <li><strong>Fedica</strong> tracks daily unfollowers but caps at 300,000 followers &mdash; you are 2.9&times; over, so it needs a sales quote</li>
+        <li><strong>Metricool</strong> excludes X from its free plan; X analytics needs the €43/$53 per month tier</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 09 ============ -->
+  <section id="kill">
+    <div class="sec-head"><span class="sec-num">09 &mdash; Discipline</span><h2>Kill criteria</h2></div>
+    <p class="lead">Agreed in advance, so the decision is arithmetic rather than mood.</p>
+
+    <h4>Stop immediately, at any point, if</h4>
+    <ul>
+      <li>A monetization suspension notice appears &mdash; 90 days minimum, permanent on repeat</li>
+      <li>Your country is absent from X&rsquo;s 116-country payout list &mdash; payment is structurally impossible</li>
+      <li>Home-region weighting returns and you are outside the US &mdash; the paused March 2026 change targeted exactly this profile</li>
+    </ul>
+
+    <div class="tw"><table>
+      <thead><tr><th>Day</th><th>Trigger</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td class="num">37</td><td>Median views/post &lt; 8,000 after 30 days of 8&ndash;12 original posts a day</td><td class="bad">Throttled. No niche fixes this. Stop.</td></tr>
+        <tr><td class="num">37</td><td>Verified impression share &lt; 1%</td><td class="bad">The payable audience isn&rsquo;t there. Stop.</td></tr>
+        <tr><td class="num">37</td><td>30-day follower loss &gt; 20,000</td><td class="bad">Beyond background churn. Active rejection. Stop posting on this handle.</td></tr>
+        <tr><td class="num">67</td><td>Cumulative impressions &lt; 1,500,000</td><td class="bad">5M unreachable. Abandon revenue share; continue only if affiliate works.</td></tr>
+        <tr><td class="num">67</td><td>Affiliate revenue month 2 &lt; $50</td><td class="bad">Nothing here is salvageable. Stop.</td></tr>
+        <tr><td class="num">97</td><td>First real payout cycle &lt; $30</td><td class="bad">You proved the ceiling with your own money. Stop.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 10 ============ -->
+  <section id="risk">
+    <div class="sec-head"><span class="sec-num">10 &mdash; Risk</span><h2>What can go wrong, ranked by likelihood</h2></div>
+
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td><strong>You never clear the $30 payout threshold.</strong> At the eligibility floor, revenue is $13.80&ndash;$26.10/quarter and sub-threshold balances are forfeited on exit.</td><td class="bad">Near-certain</td><td>None. This is arithmetic. Accept it or don&rsquo;t play.</td></tr>
+        <tr><td class="num">2</td><td><strong>Continued follower decline regardless of content.</strong> 5,980&ndash;20,230/month background churn, plus X&rsquo;s inactive-account purges &mdash; which it now has a financial incentive to run, since the Handle Marketplace launched October 2025 pricing rare handles from $2,500 to seven figures.</td><td class="bad">Near-certain</td><td>None. Stop reading the follower number as a scoreboard.</td></tr>
+        <tr><td class="num">3</td><td><strong>Aggregator classification</strong> if any reposting resumes &mdash; payout cut to 48% of baseline, and since July 2026 reposted impressions are credited to the original creator, so it is worth zero.</td><td class="warn">Very likely</td><td>Absolute ban on reposted media, enforced in the pipeline, not by memory.</td></tr>
+        <tr><td class="num">4</td><td><strong>Engagement-bait strike from historical posts.</strong> The "reply with 👀" post is textbook prohibited bait, and Grok flags this automatically at population scale.</td><td class="warn">Likely</td><td>Delete in Phase 0. Ban the tactic permanently.</td></tr>
+        <tr><td class="num">5</td><td><strong>The 133-repost / 3-like signature reads as artificial engagement.</strong></td><td class="warn">Likely</td><td>Investigate in Phase 0. There is no way to un-ring this bell.</td></tr>
+        <tr><td class="num">6</td><td><strong>Community Notes zero out revenue</strong> on news content. Announced 2023; absent from the current 2026 policy text, so <span class="chip c-un">unverified</span> whether it still applies.</td><td>Moderate</td><td>Another argument against news &mdash; war and geopolitics is the highest-Note-density content on the platform.</td></tr>
+        <tr><td class="num">7</td><td><strong>Home-region weighting returns.</strong> Paused within hours in March 2026 after big accounts complained. Paused, not cancelled.</td><td>Moderate</td><td>Pick a geography-neutral vertical.</td></tr>
+        <tr><td class="num">8</td><td><strong>90-day suspension for undisclosed AI armed-conflict video.</strong> Dom Lucre, 1.7M followers, ~$55,000/year, went down for exactly this.</td><td>Real but fully avoidable</td><td>Post zero conflict content.</td></tr>
+        <tr><td class="num">9</td><td><strong>DMCA repeat-infringer suspension.</strong> Re-posting material already removed on a copyright complaint can permanently suspend the account.</td><td>Real</td><td>No third-party media.</td></tr>
+        <tr><td class="num">10</td><td><strong>Account lock from a shared login.</strong> While locked, visitors to your profile see a public "unusual activity" notice. X&rsquo;s own help page: "Sometimes the only option in this situation is to create a new account."</td><td>Low but catastrophic</td><td>Never share the password. $0 saved versus total loss of a 16-year-old 879K account settles it.</td></tr>
+        <tr><td class="num">11</td><td><strong>X changes the rules faster than you can build against them.</strong> Twelve months: ads-in-replies killed &rarr; pool doubled, Verified Home Timeline only &rarr; AI war rule &rarr; regional weighting announced and paused in hours &rarr; aggregator cut &rarr; duplicate detection tightened.</td><td>Ongoing</td><td><strong>Underwrite X revenue share at zero. Treat any payout as a rebate, never as a line in a plan.</strong></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ============ 11 ============ -->
+  <section id="need">
+    <div class="sec-head"><span class="sec-num">11 &mdash; Blocking</span><h2>What I need from you</h2></div>
+
+    <div class="call kill">
+      <h4>1. Your country &mdash; this is blocking and I will not guess it</h4>
+      <p style="margin-bottom:0">116 countries can be paid. <strong>Brazil, Pakistan, Russia, Ukraine, China and Nepal cannot.</strong>
+      If you are in one of those, X monetization is impossible for you and nothing in this document matters &mdash; we go
+      straight to section 06. Tell me and I will check the live list against it.</p>
+    </div>
+
+    <div class="call act">
+      <h4>2. Two screenshots &mdash; 60 seconds</h4>
+      <ul style="margin-bottom:0">
+        <li><code>x.com/i/monetization</code> &mdash; shows whether you are already serving a suspension, and your real progress
+        toward the 5M bar. This is the single highest-value thing you can send me.</li>
+        <li>Analytics &rarr; <strong>Last 3 months</strong> &mdash; impressions, engagement rate, follower chart.</li>
+      </ul>
+    </div>
+
+    <div class="call act">
+      <h4>3. The analytics CSV</h4>
+      <p style="margin-bottom:0">Analytics &rarr; set range &rarr; Export. 30 days at a time, back to January. This settles
+      the follower-loss question, which no external tool on earth can answer any more &mdash; Social Blade dropped X entirely
+      and every other tracker is bot-walled.</p>
+    </div>
+
+    <div class="call">
+      <h4>4. Confirm the rebrand</h4>
+      <p style="margin-bottom:0">Your avatar and banner date from 30 August 2025 and Premium from 1 September 2025.
+      Did you rebrand the account to "NO FILTER ZONE" around then &mdash; and has it been yours continuously since 2011?</p>
+    </div>
+
+    <p style="margin-top:26px"><strong>What I will not ask for: your password.</strong> A login from a datacentre IP is one of
+    the worst possible triggers for an account lock, and there is nothing I would learn that a CSV export doesn&rsquo;t already
+    give me. If you ever want live access, the right route is a read-only developer app under your own account &mdash; and
+    I&rsquo;ll walk you through it click by click when the numbers say it is worth the few dollars a month.</p>
+  </section>
+
+  <!-- ============ 12 ============ -->
+  <section id="unverified">
+    <div class="sec-head"><span class="sec-num">12 &mdash; Honesty</span><h2>What we could not verify</h2></div>
+    <p class="lead">Stated plainly so nothing here gets quoted back as fact.</p>
+    <ul>
+      <li><strong>Your follower trajectory, peak and decay rate &mdash; permanently unobtainable.</strong> Social Blade discontinued X;
+      trackalytics, speakrj, socialstats, twstalker, sotwe and xcancel are bot-walled or dead; the Wayback Machine has zero
+      captures of your profile. Only your own analytics export can settle it.</li>
+      <li><strong>"Users leave when we post" &mdash; neither confirmed nor refuted.</strong> The archive-diff method in Phase 0 is
+      the only free way to settle it.</li>
+      <li><strong>Premium density by niche &mdash; no data exists anywhere.</strong> No survey, platform disclosure or study measures it.
+      Anyone who shows you a niche-by-niche table is guessing. Do not pay for it.</li>
+      <li><strong>Per-impression rates by region or format</strong> (US 3.5&times;, UK 2.8&times;, video 1.3&times;) &mdash; <strong>fabricated.</strong>
+      The source states no methodology and is demonstrably stale elsewhere.</li>
+      <li><strong>The "$8.50 per million" baseline</strong> &mdash; no traceable primary source. Originates in calculator-SEO sites.</li>
+      <li><strong>"14.2 million X Premium subscribers"</strong> &mdash; fabricated. Contradicted by the audited S-1 by 3.2&times;.</li>
+      <li><strong>Whether the second 20% aggregator deduction actually landed</strong> &mdash; announced in April, no July confirmation found.</li>
+      <li><strong>Whether Community Notes still zero out revenue in 2026</strong> &mdash; 2023 announcement, absent from current policy text.</li>
+      <li><strong>Any valuation for selling the handle</strong> &mdash; SWAPD hides completed sale prices. You would have to list it
+      to discover the price. Do not accept a quoted number from anyone.</li>
+      <li><strong>The 94% link-suppression figure</strong> &mdash; a single uncontrolled test. The direction is supported by the
+      open-sourced algorithm; the magnitude is not established.</li>
+      <li><strong>Your country</strong> &mdash; not provided, and it materially changes the answer.</li>
+    </ul>
+  </section>
+
+  </main>
+</div>
+
+<footer>
+  <p>@AltVaulz forensic report &middot; 27 July 2026 &middot; 17 research agents, 40 claims independently fact-checked,
+  9 corrected or discarded<br>
+  Private working document &mdash; noindex, not for distribution</p>
+</footer>
+
+</div>
